@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Countdown Timer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: #fff;
+            border-radius: 16px;
+            padding: 40px 45px;
+            max-width: 620px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c5364;
+            margin-bottom: 6px;
+            font-size: 1.8rem;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #777;
+            font-size: 0.95rem;
+            margin-bottom: 25px;
+        }
+        /* Event Info */
+        
+        .event-info {
+            background: linear-gradient(135deg, #2c5364, #203a43);
+            color: #fff;
+            border-radius: 12px;
+            padding: 18px 24px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .event-info h2 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .event-info p {
+            font-size: 0.9rem;
+            opacity: 0.85;
+        }
+        /* Countdown Display */
+        
+        .countdown-row {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+        
+        .time-box {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+            border-radius: 12px;
+            padding: 16px 10px;
+            min-width: 100px;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.35);
+        }
+        
+        .time-box .value {
+            font-size: 2.4rem;
+            font-weight: 700;
+            display: block;
+            line-height: 1.1;
+        }
+        
+        .time-box .label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            opacity: 0.85;
+            margin-top: 4px;
+            display: block;
+        }
+        /* Closed Message */
+        
+        #closed-msg {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            background: #f8d7da;
+            color: #721c24;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+        /* Registration Form */
+        
+        .reg-form {
+            border-top: 1px solid #eee;
+            padding-top: 22px;
+        }
+        
+        .reg-form h3 {
+            color: #333;
+            margin-bottom: 14px;
+            font-size: 1.1rem;
+        }
+        
+        .form-group {
+            margin-bottom: 14px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: #555;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            color: #333;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+        }
+        
+        .form-group input:disabled,
+        .form-group select:disabled {
+            background: #f0f0f0;
+            cursor: not-allowed;
+        }
+        
+        button.register-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.3s;
+            margin-top: 4px;
+        }
+        
+        button.register-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        button.register-btn:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        #form-status {
+            text-align: center;
+            margin-top: 12px;
+            font-weight: 600;
+            min-height: 22px;
+        }
+        /* Responsive */
+        
+        @media (max-width: 520px) {
+            .countdown-row {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            .time-box {
+                min-width: 70px;
+                padding: 12px 8px;
+            }
+            .time-box .value {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>🎉 Tech Conference 2026</h1>
+        <p class="subtitle">Register before time runs out!</p>
+
+        <div class="event-info">
+            <h2>Annual Web Development Summit</h2>
+            <p id="event-date-display"></p>
+        </div>
+
+        <!-- Countdown Display -->
+        <div class="countdown-row" id="countdown-row">
+            <div class="time-box">
+                <span class="value" id="days">00</span>
+                <span class="label">Days</span>
+            </div>
+            <div class="time-box">
+                <span class="value" id="hours">00</span>
+                <span class="label">Hours</span>
+            </div>
+            <div class="time-box">
+                <span class="value" id="minutes">00</span>
+                <span class="label">Minutes</span>
+            </div>
+            <div class="time-box">
+                <span class="value" id="seconds">00</span>
+                <span class="label">Seconds</span>
+            </div>
+        </div>
+
+        <div id="closed-msg">🚫 Registration Closed</div>
+
+        <!-- Registration Form -->
+        <div class="reg-form">
+            <h3>Register Now</h3>
+            <form id="registration-form" onsubmit="return handleRegister(event)">
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" placeholder="Enter your full name" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label for="ticket">Ticket Type</label>
+                    <select id="ticket" required>
+                    <option value="">Select a ticket</option>
+                    <option value="general">General — Free</option>
+                    <option value="vip">VIP — $49</option>
+                    <option value="premium">Premium — $99</option>
+                </select>
+                </div>
+                <button type="submit" class="register-btn" id="register-btn">Register</button>
+            </form>
+            <p id="form-status"></p>
+        </div>
+    </div>
+
+    <script>
+        // ─── Configuration ──────────────────────────────────
+        // Set the event date to a future date (e.g., 30 days from now for demo)
+        var eventDate = new Date("2026-03-26T10:00:00");
+
+        // ─── DOM References ─────────────────────────────────
+        var daysEl = document.getElementById("days");
+        var hoursEl = document.getElementById("hours");
+        var minutesEl = document.getElementById("minutes");
+        var secondsEl = document.getElementById("seconds");
+        var closedMsg = document.getElementById("closed-msg");
+        var countdownRow = document.getElementById("countdown-row");
+        var eventDateDisplay = document.getElementById("event-date-display");
+        var registerBtn = document.getElementById("register-btn");
+        var formStatus = document.getElementById("form-status");
+
+        // Display event date
+        var dateOptions = {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        };
+        eventDateDisplay.textContent = eventDate.toLocaleDateString('en-US', dateOptions);
+
+        // ─── Countdown Logic using setInterval ──────────────
+        var countdownInterval = setInterval(function() {
+            var now = new Date();
+            var diff = eventDate.getTime() - now.getTime(); // difference in milliseconds
+
+            if (diff <= 0) {
+                // Event time reached — stop timer
+                clearInterval(countdownInterval);
+                daysEl.textContent = "00";
+                hoursEl.textContent = "00";
+                minutesEl.textContent = "00";
+                secondsEl.textContent = "00";
+
+                // Show "Registration Closed" message
+                closedMsg.style.display = "block";
+                countdownRow.style.opacity = "0.4";
+
+                // Disable all form inputs
+                disableForm();
+                return;
+            }
+
+            // Convert milliseconds to days, hours, minutes, seconds
+            var totalSeconds = Math.floor(diff / 1000);
+            var days = Math.floor(totalSeconds / 86400); // 86400 = 60*60*24
+            var hours = Math.floor((totalSeconds % 86400) / 3600);
+            var minutes = Math.floor((totalSeconds % 3600) / 60);
+            var seconds = totalSeconds % 60;
+
+            // Update DOM with padded values
+            daysEl.textContent = pad(days);
+            hoursEl.textContent = pad(hours);
+            minutesEl.textContent = pad(minutes);
+            secondsEl.textContent = pad(seconds);
+
+        }, 1000);
+
+        // ─── Helper: Pad single digits ──────────────────────
+        function pad(num) {
+            return num < 10 ? "0" + num : num;
+        }
+
+        // ─── Disable Form ───────────────────────────────────
+        function disableForm() {
+            document.getElementById("name").disabled = true;
+            document.getElementById("email").disabled = true;
+            document.getElementById("ticket").disabled = true;
+            registerBtn.disabled = true;
+            formStatus.textContent = "Registration is closed.";
+            formStatus.style.color = "#d32f2f";
+        }
+
+        // ─── Handle Registration ────────────────────────────
+        function handleRegister(e) {
+            e.preventDefault();
+
+            var now = new Date();
+            if (now >= eventDate) {
+                formStatus.textContent = "Sorry, registration is closed.";
+                formStatus.style.color = "#d32f2f";
+                disableForm();
+                return false;
+            }
+
+            var name = document.getElementById("name").value.trim();
+            var email = document.getElementById("email").value.trim();
+            var ticket = document.getElementById("ticket").value;
+
+            formStatus.style.color = "#2e7d32";
+            formStatus.textContent = "✅ Thank you, " + name + "! You are registered (" + ticket + " ticket).";
+
+            // Disable form after successful registration
+            document.getElementById("name").disabled = true;
+            document.getElementById("email").disabled = true;
+            document.getElementById("ticket").disabled = true;
+            registerBtn.disabled = true;
+
+            return false;
+        }
+
+        // ─── Run once immediately so there's no 1-sec blank ──
+        (function initialTick() {
+            var now = new Date();
+            var diff = eventDate.getTime() - now.getTime();
+
+            if (diff <= 0) {
+                clearInterval(countdownInterval);
+                closedMsg.style.display = "block";
+                countdownRow.style.opacity = "0.4";
+                disableForm();
+                return;
+            }
+
+            var totalSeconds = Math.floor(diff / 1000);
+            daysEl.textContent = pad(Math.floor(totalSeconds / 86400));
+            hoursEl.textContent = pad(Math.floor((totalSeconds % 86400) / 3600));
+            minutesEl.textContent = pad(Math.floor((totalSeconds % 3600) / 60));
+            secondsEl.textContent = pad(totalSeconds % 60);
+        })();
+    </script>
+
+</body>
+
+</html>

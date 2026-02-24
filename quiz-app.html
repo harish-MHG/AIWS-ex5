@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz App with Timer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .quiz-container {
+            background: #fff;
+            border-radius: 16px;
+            padding: 35px 40px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+        }
+        /* Timer Section */
+        
+        .timer-bar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin: 15px 0 10px;
+        }
+        
+        #timer-display {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #444;
+            background: #f0f0f0;
+            padding: 6px 18px;
+            border-radius: 8px;
+            min-width: 60px;
+            text-align: center;
+            transition: background 0.3s, color 0.3s;
+        }
+        
+        #timer-display.warning {
+            background: #ffe0e0;
+            color: #d32f2f;
+            animation: pulse 0.6s infinite alternate;
+        }
+        
+        @keyframes pulse {
+            from {
+                transform: scale(1);
+            }
+            to {
+                transform: scale(1.08);
+            }
+        }
+        
+        #warning-msg {
+            color: #d32f2f;
+            font-weight: 600;
+            font-size: 1rem;
+            min-height: 24px;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+        /* Questions */
+        
+        .question-block {
+            background: #fafafa;
+            border: 1px solid #e8e8e8;
+            border-radius: 10px;
+            padding: 18px 20px;
+            margin-bottom: 14px;
+        }
+        
+        .question-block p.question-text {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+        
+        .options label {
+            display: block;
+            padding: 8px 12px;
+            margin-bottom: 5px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 0.95rem;
+            color: #444;
+        }
+        
+        .options label:hover {
+            background: #eef1ff;
+        }
+        
+        .options input[type="radio"] {
+            margin-right: 10px;
+            accent-color: #667eea;
+            transform: scale(1.1);
+        }
+        
+        .options label.correct {
+            background: #d4edda;
+            color: #155724;
+            font-weight: 600;
+        }
+        
+        .options label.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        /* Buttons */
+        
+        .btn-row {
+            text-align: center;
+            margin-top: 18px;
+        }
+        
+        button {
+            padding: 12px 36px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.15s;
+        }
+        
+        #start-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+        }
+        
+        #start-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        #submit-btn {
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+            color: #1a1a2e;
+            display: none;
+        }
+        
+        #submit-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        #submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        /* Score */
+        
+        #score-card {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            color: #fff;
+        }
+        
+        #score-card h2 {
+            font-size: 1.5rem;
+            margin-bottom: 6px;
+        }
+        
+        #score-card p {
+            font-size: 1.15rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="quiz-container">
+        <h1>JavaScript Quiz</h1>
+
+        <div class="timer-bar">
+            <span style="font-size:1.1rem;color:#555;">⏱ Time Left:</span>
+            <span id="timer-display">10</span>
+        </div>
+        <p id="warning-msg"></p>
+
+        <!-- Questions rendered by JS -->
+        <div id="questions-area"></div>
+
+        <div class="btn-row">
+            <button id="start-btn" onclick="startQuiz()">Start Quiz</button>
+            <button id="submit-btn" onclick="submitQuiz()">Submit Quiz</button>
+        </div>
+
+        <div id="score-card">
+            <h2>Quiz Completed!</h2>
+            <p id="score-text"></p>
+        </div>
+    </div>
+
+    <script>
+        // ─── Quiz Data ───────────────────────────────────────
+        var quizData = [{
+            question: "1. Which method is used to parse a JSON string in JavaScript?",
+            options: ["JSON.stringify()", "JSON.parse()", "JSON.convert()", "JSON.toObject()"],
+            answer: "JSON.parse()"
+        }, {
+            question: "2. What does 'typeof null' return in JavaScript?",
+            options: ["'null'", "'undefined'", "'object'", "'boolean'"],
+            answer: "'object'"
+        }, {
+            question: "3. Which keyword is used to declare a block-scoped variable?",
+            options: ["var", "let", "const", "Both let and const"],
+            answer: "Both let and const"
+        }, {
+            question: "4. What is the output of: console.log(2 + '2')?",
+            options: ["4", "'22'", "NaN", "undefined"],
+            answer: "'22'"
+        }, {
+            question: "5. Which array method returns a new array without modifying the original?",
+            options: ["push()", "splice()", "map()", "sort()"],
+            answer: "map()"
+        }];
+
+        // ─── State Variables ────────────────────────────────
+        var timeLeft = 10; // total quiz duration in seconds
+        var timerInterval = null; // holds setInterval reference
+        var quizSubmitted = false;
+
+        // ─── DOM References ─────────────────────────────────
+        var timerDisplay = document.getElementById("timer-display");
+        var warningMsg = document.getElementById("warning-msg");
+        var questionsArea = document.getElementById("questions-area");
+        var startBtn = document.getElementById("start-btn");
+        var submitBtn = document.getElementById("submit-btn");
+        var scoreCard = document.getElementById("score-card");
+        var scoreText = document.getElementById("score-text");
+
+        // ─── Render Questions ───────────────────────────────
+        function renderQuestions() {
+            var html = "";
+            for (var i = 0; i < quizData.length; i++) {
+                html += '<div class="question-block" id="qblock-' + i + '">';
+                html += '<p class="question-text">' + quizData[i].question + '</p>';
+                html += '<div class="options">';
+                for (var j = 0; j < quizData[i].options.length; j++) {
+                    var opt = quizData[i].options[j];
+                    html += '<label>';
+                    html += '<input type="radio" name="q' + i + '" value="' + opt + '" disabled> ';
+                    html += opt;
+                    html += '</label>';
+                }
+                html += '</div></div>';
+            }
+            questionsArea.innerHTML = html;
+        }
+
+        // ─── Start Quiz ─────────────────────────────────────
+        function startQuiz() {
+            // Enable all radio buttons
+            var radios = document.querySelectorAll('input[type="radio"]');
+            for (var r = 0; r < radios.length; r++) {
+                radios[r].disabled = false;
+            }
+
+            startBtn.style.display = "none";
+            submitBtn.style.display = "inline-block";
+
+            // Start countdown using setInterval()
+            timerInterval = setInterval(function() {
+                timeLeft--;
+                timerDisplay.textContent = timeLeft;
+
+                // Warning at 5 seconds
+                if (timeLeft <= 5 && timeLeft > 0) {
+                    warningMsg.textContent = "Only " + timeLeft + " seconds remaining!";
+                    timerDisplay.classList.add("warning");
+                }
+
+                // Auto-submit when timer reaches 0
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    warningMsg.textContent = "Time's up!";
+                    submitQuiz();
+                }
+            }, 1000);
+        }
+
+        // ─── Submit Quiz ────────────────────────────────────
+        function submitQuiz() {
+            if (quizSubmitted) return;
+            quizSubmitted = true;
+
+            // Stop the timer
+            clearInterval(timerInterval);
+
+            var score = 0;
+
+            for (var i = 0; i < quizData.length; i++) {
+                var selected = document.querySelector('input[name="q' + i + '"]:checked');
+                var labels = document.querySelectorAll('#qblock-' + i + ' label');
+
+                // Highlight correct / incorrect
+                for (var l = 0; l < labels.length; l++) {
+                    var radio = labels[l].querySelector('input');
+                    if (radio.value === quizData[i].answer) {
+                        labels[l].classList.add("correct");
+                    }
+                    if (selected && radio.value === selected.value && selected.value !== quizData[i].answer) {
+                        labels[l].classList.add("incorrect");
+                    }
+                }
+
+                // Check answer
+                if (selected && selected.value === quizData[i].answer) {
+                    score++;
+                }
+            }
+
+            // Disable all options after submission
+            var allRadios = document.querySelectorAll('input[type="radio"]');
+            for (var r = 0; r < allRadios.length; r++) {
+                allRadios[r].disabled = true;
+            }
+
+            // Disable submit button
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Submitted";
+
+            // Show score card
+            scoreText.textContent = "You scored " + score + " out of " + quizData.length;
+            scoreCard.style.display = "block";
+        }
+
+        // ─── Initial Render ─────────────────────────────────
+        renderQuestions();
+    </script>
+
+</body>
+
+</html>
